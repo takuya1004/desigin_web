@@ -8,19 +8,6 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import heroImage from "./assets/hero-ai-design-studio.png";
-import adBannerImage from "./assets/sample-ad-banner.png";
-import flyerImage from "./assets/sample-flyer.png";
-import socialPostImage from "./assets/sample-social-post.png";
-import galleryBrand from "./assets/gallery/brand.png";
-import galleryFinance from "./assets/gallery/finance.png";
-import galleryFitness from "./assets/gallery/fitness.png";
-import galleryLipgloss from "./assets/gallery/lipgloss.png";
-import galleryRealestate from "./assets/gallery/realestate.png";
-import galleryRecruit from "./assets/gallery/recruit.png";
-import galleryRestaurant from "./assets/gallery/restaurant.png";
-import gallerySale from "./assets/gallery/sale.png";
-import gallerySeminar from "./assets/gallery/seminar.png";
-import gallerySkincare from "./assets/gallery/skincare.png";
 import heroGalleryBrand from "./assets/gallery-hd-jpg/brand.jpg";
 import heroGalleryFinance from "./assets/gallery-hd-jpg/finance.jpg";
 import heroGalleryFitness from "./assets/gallery-hd-jpg/fitness.jpg";
@@ -33,6 +20,11 @@ import heroGallerySeminar from "./assets/gallery-hd-jpg/seminar.jpg";
 import heroGallerySkincare from "./assets/gallery-hd-jpg/skincare.jpg";
 
 const lineUrl = "https://line.me/R/ti/p/@your-line-id";
+const industryWorkImages = import.meta.glob<string>("./assets/industry-works/*.jpg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 
 type NavItem = {
   label: string;
@@ -50,17 +42,10 @@ type Strength = {
   description: string;
 };
 
-type ProcessItem = {
-  number: string;
-  title: string;
-  image: string;
-  stat?: string;
-};
-
 type Work = {
   number: string;
   category: string;
-  filterCategory: string;
+  industry: string;
   title: string;
   image: string;
   description: string;
@@ -75,6 +60,19 @@ type Faq = {
 type ComparisonRow = {
   traditional: string;
   service: string;
+};
+
+type Industry = {
+  label: string;
+  slug: string;
+};
+
+type WorkAsset = {
+  slug: string;
+  category: string;
+  title: string;
+  label: string;
+  description: string;
 };
 
 const navItems: NavItem[] = [
@@ -116,88 +114,75 @@ const comparisonRows: ComparisonRow[] = [
   { traditional: "工数が大きい", service: "オンライン完結" },
 ];
 
-const processItems: ProcessItem[] = [
+const industries: Industry[] = [
+  { label: "飲食", slug: "food" },
+  { label: "美容", slug: "beauty" },
+  { label: "不動産", slug: "realestate" },
+  { label: "人材", slug: "talent" },
+  { label: "アパレル", slug: "apparel" },
+];
+
+const workAssets: WorkAsset[] = [
   {
-    number: "01",
-    title: "AIでアイデア・デザイン案を生成",
-    image: socialPostImage,
+    slug: "banner",
+    category: "バナー広告",
+    title: "バナー広告イメージ",
+    label: "BANNER",
+    description: "広告・SNS・キャンペーンで使いやすい訴求ビジュアル。",
   },
   {
-    number: "02",
-    title: "ワイヤーフレーム・構成を設計",
-    image: flyerImage,
+    slug: "flyer",
+    category: "チラシ",
+    title: "チラシイメージ",
+    label: "FLYER",
+    description: "店舗告知やイベント案内に使える紙面デザイン。",
   },
   {
-    number: "03",
-    title: "デザイナーによるブラッシュアップ",
-    image: adBannerImage,
+    slug: "logo",
+    category: "ロゴ",
+    title: "ロゴイメージ",
+    label: "LOGO",
+    description: "ブランドの印象を整えるシンプルなロゴ案。",
   },
   {
-    number: "04",
-    title: "公開・運用サポートで成果へ",
-    image: heroImage,
-    stat: "CVR 3.2倍 / CPA 40%削減",
+    slug: "lp",
+    category: "LP",
+    title: "LPイメージ",
+    label: "LP",
+    description: "集客や販売につながる1ページ完結のデザイン案。",
+  },
+  {
+    slug: "website",
+    category: "Webサイト",
+    title: "Webサイトイメージ",
+    label: "WEB",
+    description: "複数ページ展開を想定したサイトデザイン案。",
   },
 ];
 
-const works: Work[] = [
-  {
-    number: "01",
-    category: "LP・Webサイト",
-    filterCategory: "LP・Webサイト",
-    title: "美容室の新サービスLP",
-    image: galleryBrand,
-    description: "新サービスの認知拡大と予約数増加を目的としたLPを制作。",
-    label: "SALON",
-  },
-  {
-    number: "02",
-    category: "採用サイト",
-    filterCategory: "LP・Webサイト",
-    title: "IT企業の採用サイト",
-    image: galleryRecruit,
-    description: "企業の魅力や文化を伝え、応募数増加を実現する採用サイトを制作。",
-    label: "RECRUIT",
-  },
-  {
-    number: "03",
-    category: "バナー・広告",
-    filterCategory: "バナー・広告",
-    title: "スキンケア商品の広告バナー",
-    image: gallerySkincare,
-    description: "新商品のローンチに合わせた広告バナーを制作し、売上に貢献。",
-    label: "BEAUTY",
-  },
-  {
-    number: "04",
-    category: "LP・Webサイト",
-    filterCategory: "LP・Webサイト",
-    title: "レストランのコーポレートサイト",
-    image: galleryRestaurant,
-    description: "ブランドイメージの刷新と予約導線の最適化を目的としたサイトを制作。",
-    label: "RESTAURANT",
-  },
-  {
-    number: "05",
-    category: "バナー・広告",
-    filterCategory: "バナー・広告",
-    title: "不動産分譲マンションの広告バナー",
-    image: galleryRealestate,
-    description: "物件の魅力をわかりやすく伝え、資料請求数の増加を実現。",
-    label: "REAL ESTATE",
-  },
-  {
-    number: "06",
-    category: "ブランド・ロゴ",
-    filterCategory: "ブランド・ロゴ",
-    title: "オーガニックブランドのロゴ・VI制作",
-    image: galleryLipgloss,
-    description: "ブランドの世界観を表現するロゴとVIを制作し、一貫したブランド構築に貢献。",
-    label: "BRANDING",
-  },
-];
+function getIndustryWorkImage(fileName: string) {
+  const image = industryWorkImages[`./assets/industry-works/${fileName}`];
 
-const workTabs: string[] = ["すべて", "LP・Webサイト", "バナー・広告", "ブランド・ロゴ", "パンフレット・資料", "その他"];
+  if (!image) {
+    throw new Error(`Missing industry work image: ${fileName}`);
+  }
+
+  return image;
+}
+
+const works: Work[] = industries.flatMap((industry, industryIndex) =>
+  workAssets.map((asset, assetIndex) => ({
+    number: String(industryIndex * workAssets.length + assetIndex + 1).padStart(2, "0"),
+    category: asset.category,
+    industry: industry.label,
+    title: `${industry.label}向け${asset.title}`,
+    image: getIndustryWorkImage(`${industry.slug}-${asset.slug}.jpg`),
+    description: `${industry.label}業界の雰囲気に合わせた${asset.description}`,
+    label: asset.label,
+  })),
+);
+
+const workTabs: string[] = ["すべて", ...industries.map((industry) => industry.label)];
 
 const faqs: Faq[] = [
   {
@@ -433,7 +418,7 @@ function App() {
       return works;
     }
 
-    return works.filter((work) => work.filterCategory === selectedWorkTab);
+    return works.filter((work) => work.industry === selectedWorkTab);
   }, [selectedWorkTab]);
 
   useEffect(() => {
@@ -590,9 +575,9 @@ function App() {
               成果につながるデザインを、様々な業界で。
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-base font-bold leading-8 text-slate-700">
-              AIを活用したスピードと、デザイナーのクリエイティブ力で、
+              業種ごとの完成イメージから、近いデザインを選んで発注できます。
               <br className="hidden sm:block" />
-              ビジネスの成長を加速させるデザインを生み出してきました。
+              店舗、採用、商品販売まで、目的に合わせて探しやすく整理しました。
             </p>
           </div>
 
@@ -615,19 +600,20 @@ function App() {
           </div>
 
           {filteredWorks.length > 0 ? (
-            <div className="mt-8 grid gap-6 lg:grid-cols-3">
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredWorks.map((work) => (
               <article key={work.number} className="rich-card group overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2 shadow-[0_20px_55px_rgba(15,23,42,0.08)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_28px_70px_rgba(15,23,42,0.14)]" data-reveal>
                 <div className="relative overflow-hidden rounded-lg bg-slate-100">
-                  <img src={work.image} alt={`${work.title}の制作実績`} className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                  <img src={work.image} alt={`${work.title}の制作実績`} className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                   <span className="absolute right-3 top-3 rounded bg-white/90 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-slate-700">
                     {work.label}
                   </span>
                 </div>
                 <div className="px-3 pb-3 pt-4">
-                  <p className="text-xs font-black text-blue-600">{work.category}</p>
+                  <p className="text-xs font-black text-blue-600">{work.industry}</p>
+                  <p className="mt-1 text-[11px] font-black text-slate-400">{work.category}</p>
                   <h3 className="mt-3 text-lg font-black text-slate-950">{work.title}</h3>
-                  <p className="mt-3 min-h-10 text-sm font-medium leading-7 text-slate-600">{work.description}</p>
+                  <p className="mt-3 min-h-20 text-sm font-medium leading-7 text-slate-600">{work.description}</p>
                   <a href="#works" className="mt-5 flex items-center justify-end gap-2 border-t border-slate-200 pt-4 text-sm font-black text-slate-950 transition group-hover:text-blue-600">
                     詳細を見る
                     <ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-1" />
@@ -638,7 +624,7 @@ function App() {
             </div>
           ) : (
             <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center">
-              <p className="text-lg font-black text-slate-950">このカテゴリの実績は準備中です。</p>
+              <p className="text-lg font-black text-slate-950">この業種の実績は準備中です。</p>
               <p className="mt-3 text-sm font-bold text-slate-500">近日中に事例を追加予定です。</p>
             </div>
           )}
